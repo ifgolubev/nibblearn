@@ -423,3 +423,67 @@ describe("ChoiceChallenge review", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("review.items");
   });
 });
+
+describe("ChoiceChallenge with audio", () => {
+  const clip = { src: "/media/call.mp3", title: "Client call", transcript: "Send the plan." };
+  const withAudio = (source: typeof external | typeof config) =>
+    choiceChallengeSchema.parse({
+      ...source,
+      content: {
+        questions: source.content.questions.map((q, i) =>
+          i === 0 ? { ...q, image: { src: "/media/chart.png", alt: "Chart" }, audio: clip } : q,
+        ),
+      },
+    });
+  /** True when `a` comes before `b` in the document. */
+  const before = (a: Element, b: Element) =>
+    Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it.each([
+    ["local", () => withAudio(config)],
+    ["external", () => withAudio(external)],
+  ])("%s: the player sits between the question and the options, after the image", (_, make) => {
+    render(<ChoiceChallenge config={make()} />);
+    const player = screen.getByLabelText("Client call");
+    expect(player.tagName).toBe("AUDIO");
+    expect(player).toHaveAttribute("controls");
+    expect(player).not.toHaveAttribute("autoplay");
+    expect(before(screen.getByRole("img", { name: "Chart" }), player)).toBe(true);
+    expect(before(screen.getByRole("heading", { level: 3 }), player)).toBe(true);
+    expect(before(player, screen.getAllByRole("radio")[0]!)).toBe(true);
+  });
+
+  it("reports the first play, stays silent in preview and leaves with the question", async () => {
+    const user = userEvent.setup();
+    const onEvent = vi.fn();
+    const first = render(<ChoiceChallenge config={withAudio(external)} onEvent={onEvent} />);
+    const { fireEvent } = await import("@testing-library/react");
+    fireEvent.play(screen.getByLabelText("Client call"));
+    const plays = () =>
+      onEvent.mock.calls.filter((c) => c[0].payload?.action === "play-audio").map((c) => c[0]);
+    expect(plays()).toHaveLength(1);
+    expect(plays()[0].payload.itemIndex).toBe(0);
+
+    // The next question has no clip: the player (and its sound) is gone.
+    await user.click(screen.getByRole("radio", { name: "CPA" }));
+    await user.click(screen.getByRole("button", { name: /Next/ }));
+    await waitFor(() => expect(screen.queryByLabelText("Client call")).toBeNull());
+    first.unmount();
+
+    const previewEvent = vi.fn();
+    render(<ChoiceChallenge config={withAudio(external)} mode="preview" onEvent={previewEvent} />);
+    fireEvent.play(screen.getByLabelText("Client call"));
+    expect(previewEvent).not.toHaveBeenCalled();
+  });
+
+  it("keeps the player in review, so the learner can listen again", () => {
+    render(
+      <ChoiceChallenge
+        config={withAudio(external)}
+        review={{ items: [{ selected: ["imp"], correct: ["cpa"] }, { selected: [] }] }}
+      />,
+    );
+    expect(screen.getByLabelText("Client call").tagName).toBe("AUDIO");
+    expect(screen.getByText("Transcript")).toBeInTheDocument();
+  });
+});

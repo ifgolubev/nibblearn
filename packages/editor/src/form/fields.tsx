@@ -8,6 +8,7 @@ import {
   Code,
   Copy,
   ImagePlus,
+  Music,
   Italic,
   Link,
   List,
@@ -611,6 +612,113 @@ function ImageField({ node, path, value, label, required }: FieldProps) {
   );
 }
 
+function AudioField({ node, path, value, label, required }: FieldProps) {
+  const { formId, update, issuesAt, onPickAudio, showHelp } = useForm();
+  const t = useEditorT();
+  const audio = isRecord(value) ? value : undefined;
+  if (!audio && !required)
+    return <OptionalAdd label={label} onAdd={() => update(path, { src: "" })} />;
+  const text = (key: string) => (typeof audio?.[key] === "string" ? (audio[key] as string) : "");
+  const set = (key: string, v: string) =>
+    update([...path, key], v === "" && key !== "src" ? undefined : v);
+  const docs = node.kind === "object" ? node.fields : [];
+  const help = (key: string) =>
+    showHelp ? docs.find((f) => f.key === key)?.node.description : undefined;
+  const id = (key: string) => fieldId(formId, [...path, key]);
+  const srcErrors = [...issuesAt(path), ...issuesAt([...path, "src"])];
+  const plain = (key: "title" | "caption") => (
+    <FieldFrame
+      id={id(key)}
+      label={t(`editor.audio.${key}`)}
+      description={help(key)}
+      errors={issuesAt([...path, key])}
+      required={false}
+    >
+      <input
+        id={id(key)}
+        className="nbe-input"
+        value={text(key)}
+        aria-invalid={issuesAt([...path, key]).length > 0 || undefined}
+        aria-describedby={describedBy(id(key), help(key), issuesAt([...path, key]))}
+        onChange={(e) => set(key, e.target.value)}
+      />
+    </FieldFrame>
+  );
+  return (
+    <fieldset className="nbe-group nbe-audio">
+      <legend className="nbe-group__legend">{label}</legend>
+      {showHelp && node.description && <p className="nbe-field__help">{node.description}</p>}
+      <FieldFrame
+        id={id("src")}
+        label={t("editor.audio.src")}
+        description={help("src")}
+        errors={srcErrors}
+        required
+      >
+        <div className="nbe-row">
+          <input
+            id={id("src")}
+            className="nbe-input"
+            value={text("src")}
+            aria-invalid={srcErrors.length > 0 || undefined}
+            aria-describedby={describedBy(id("src"), help("src"), srcErrors)}
+            onChange={(e) => set("src", e.target.value)}
+          />
+          {onPickAudio && (
+            <button
+              type="button"
+              className="nbe-btn"
+              onClick={async () => {
+                const picked = await onPickAudio();
+                if (!picked) return;
+                // Field-level updates apply to the latest value: edits made while the
+                // picker was open are kept.
+                update([...path, "src"], picked.src);
+                if (picked.title !== undefined) update([...path, "title"], picked.title);
+              }}
+            >
+              <Music aria-hidden size={16} />
+              {t("editor.audio.choose")}
+            </button>
+          )}
+        </div>
+      </FieldFrame>
+      {plain("title")}
+      {plain("caption")}
+      <FieldFrame
+        id={id("transcript")}
+        label={t("editor.audio.transcript")}
+        description={help("transcript")}
+        errors={issuesAt([...path, "transcript"])}
+        required={false}
+      >
+        <textarea
+          id={id("transcript")}
+          className="nbe-input"
+          rows={4}
+          value={text("transcript")}
+          aria-describedby={describedBy(
+            id("transcript"),
+            help("transcript"),
+            issuesAt([...path, "transcript"]),
+          )}
+          onChange={(e) => set("transcript", e.target.value)}
+        />
+      </FieldFrame>
+      {!required && (
+        <button
+          type="button"
+          className="nbe-btn nbe-btn--quiet"
+          onClick={() => update(path, undefined)}
+        >
+          <X aria-hidden size={14} />
+          {t("editor.clear")}
+        </button>
+      )}
+    </fieldset>
+  );
+}
+
 function OptionalAdd({ label, onAdd }: { label: string; onAdd: () => void }) {
   const t = useEditorT();
   return (
@@ -1069,6 +1177,7 @@ export function Field({
   const w = node.ui.widget;
   if (w === "hidden" || node.kind === "const") return null;
   if (w === "image") return <ImageField {...props} />;
+  if (w === "audio") return <AudioField {...props} />;
   if (w === "json") return <JsonField {...props} />;
   switch (node.kind) {
     case "string":

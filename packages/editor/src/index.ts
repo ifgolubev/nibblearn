@@ -15,4 +15,4 @@ export {
 } from "./form/schema";
 export { getAt, setAt, removeAt, insertAt, moveItem, type Path } from "./form/path";
 export { defaultFor, uniqueId } from "./form/defaults";
-export type { PickedImage } from "./form/context";
+export type { PickedAudio, PickedImage } from "./form/context";

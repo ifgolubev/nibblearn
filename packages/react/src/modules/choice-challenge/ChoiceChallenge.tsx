@@ -33,6 +33,7 @@ import { OptionCard, type OptionState } from "../../primitives/OptionCard";
 import { AnimatedFeedback } from "../../primitives/Feedback";
 import { Explanation } from "../../primitives/Explanation";
 import { Hint } from "../../primitives/Hint";
+import { SafeAudio } from "../../primitives/SafeAudio";
 import { SafeImage } from "../../primitives/SafeImage";
 import { RichText } from "../../primitives/RichText";
 import { CompletionCard } from "../../primitives/CompletionCard";
@@ -456,6 +457,15 @@ function ChoiceChallengeRun({
               </p>
             )}
           </div>
+          {question.audio && (
+            <SafeAudio
+              audio={question.audio}
+              className="nb-choice__audio"
+              onPlay={() =>
+                life.emit("module:interact", { action: "play-audio", itemIndex: index })
+              }
+            />
+          )}
           <div
             ref={optionsRef}
             className={["nb-choice__options", hasImages && "nb-choice__options--images"]
@@ -549,16 +559,19 @@ function ChoiceChallengeRun({
   );
 }
 
-/** Image, mode label, prompt and context of one question. */
+/** Image, mode label, prompt, context and audio clip of one question. */
 function QuestionHead({
   question,
   mode,
   headingId,
+  onAudioPlay,
 }: {
   question: ChoiceQuestion;
   /** Omit to hide the "select one / all that apply" instruction (read-only views). */
   mode?: "single" | "multiple";
   headingId: string;
+  /** Called the first time the question's audio clip starts. */
+  onAudioPlay?: () => void;
 }) {
   const { t } = useNibblearn();
   return (
@@ -579,6 +592,9 @@ function QuestionHead({
           </p>
         )}
       </div>
+      {question.audio && (
+        <SafeAudio audio={question.audio} className="nb-choice__audio" onPlay={onAudioPlay} />
+      )}
     </>
   );
 }
@@ -771,7 +787,14 @@ function ChoiceExternalRun({
           exit={reduced ? { opacity: 0 } : { opacity: 0, x: -24 }}
           transition={{ duration: reduced ? 0 : 0.24, ease: [0.2, 0.8, 0.2, 1] }}
         >
-          <QuestionHead question={question} mode={mode} headingId={headingId} />
+          <QuestionHead
+            question={question}
+            mode={mode}
+            headingId={headingId}
+            onAudioPlay={() =>
+              life.emit("module:interact", { action: "play-audio", itemIndex: index })
+            }
+          />
           <div
             className={["nb-choice__options", hasImages && "nb-choice__options--images"]
               .filter(Boolean)

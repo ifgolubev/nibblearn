@@ -190,6 +190,39 @@ export const videoSchema = z.object({
 });
 export type Video = z.infer<typeof videoSchema>;
 
+/**
+ * Audio file URLs: the same rules as video (http(s), protocol-relative, relative paths,
+ * `blob:` and `asset:<key>` references; no `data:` URIs, no script-capable schemes).
+ */
+export function isSafeAudioSrc(value: string): boolean {
+  return isSafeVideoSrc(value);
+}
+
+/** A regular expression (as a string) equivalent to `isSafeAudioSrc()`, for JSON Schema validators. */
+export const SAFE_AUDIO_SRC_PATTERN = SAFE_VIDEO_SRC_PATTERN;
+
+export const audioSrcSchema = z
+  .string()
+  .min(1)
+  .max(2048)
+  .refine(isSafeAudioSrc, {
+    message: "must be an http(s), relative, blob: or asset:<key> URL",
+  })
+  .meta({ pattern: SAFE_AUDIO_SRC_PATTERN, title: "Audio URL" });
+
+/** A self-hosted audio clip played with the browser's native controls. It never autoplays. */
+export const audioSchema = z.object({
+  /** Audio file URL (mp3, m4a, ogg or wav; absolute, relative or an asset: reference). */
+  src: audioSrcSchema,
+  /** Short name of the clip, shown above the player and announced by screen readers. */
+  title: z.string().max(200).optional(),
+  /** Caption shown under the player. */
+  caption: z.string().max(500).optional(),
+  /** What is said in the clip, for people who cannot listen. Provide it whenever there is speech. */
+  transcript: longTextSchema.optional(),
+});
+export type Audio = z.infer<typeof audioSchema>;
+
 export const feedbackSchema = z
   .object({
     /** Shown when the learner answers correctly. */

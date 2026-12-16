@@ -297,3 +297,7 @@
   gap: var(--nb-space-3);
   flex-wrap: wrap;
 }
+
+.nb-fill__audio {
+  margin-bottom: var(--nb-space-4);
+}

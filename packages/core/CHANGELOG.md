@@ -1,5 +1,17 @@
 # @nibblearn/core
 
+## 0.6.0
+
+### Minor Changes
+
+- Audio clips.
+  
+  - `@nibblearn/core`: `audioSchema` / `Audio` (`src`, `title`, `caption`, `transcript`), `audioSrcSchema`, `isSafeAudioSrc()` and `SAFE_AUDIO_SRC_PATTERN`. Optional `audio` on choice-challenge questions, story cards and fill-blanks. The JSON Schemas, the standalone `nibblearn-core.global.js` and the text export (`moduleToText`) know about it. No migration is needed.
+  - `@nibblearn/react`: `SafeAudio`, a native player with caption and transcript that never autoplays. An expired link is refreshed once through `resolveAsset` and playback continues from the same position. Starting any Nibblearn audio or video pauses the others on the page (this now applies to `SafeVideo` too). The first play sends `module:interact` with `action: "play-audio"`.
+  - `AssetResolver` is also called for video and audio and receives `context.kind` (`"image"`, `"video"` or `"audio"`). `useResolvedSrc(src, kind)` takes the kind as an optional second argument.
+  - `@nibblearn/editor`: a form group for audio fields and `onPickAudio` on `ModuleForm`, `ModuleEditor` and `LessonEditor` ("Choose audio"). New strings: `editor.audio.*`.
+  - New UI strings: `common.audio`, `common.audioUnavailable`, `common.transcript`.
+
 ## 0.5.0
 
 ### Minor Changes

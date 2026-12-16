@@ -179,3 +179,7 @@ Custom modules get an `emit` function from `useModuleLifecycle` that fills in `m
 ## Nothing is collected by default
 
 Nibblearn has no built-in analytics, no network access and no global listeners. If you do not pass `onEvent`, events are dropped. Progress persistence is separate and local; see [Save learner progress](./progress.md).
+
+### Media playback
+
+The first time a learner starts a clip, the module sends `module:interact` with `action: "play-audio"` or `"play-video"`: choice-challenge adds `itemIndex` (the question), story-cards `cardIndex`. Use it to tell whether the recording was played before the answer. Nothing is sent in preview mode.

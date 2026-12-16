@@ -7,6 +7,11 @@ export interface PickedImage {
   alt?: string;
 }
 
+export interface PickedAudio {
+  src: string;
+  title?: string;
+}
+
 export interface FormContextValue {
   /** Stable prefix for element ids. */
   formId: string;
@@ -18,6 +23,7 @@ export interface FormContextValue {
   issuesAt: (path: Path) => string[];
   onFocusPath?: (path: (string | number)[]) => void;
   onPickImage?: () => Promise<PickedImage | null>;
+  onPickAudio?: () => Promise<PickedAudio | null>;
   announce: (message: string) => void;
   /** True for fields the host asked not to show (`hideFields`, `hideIds`). */
   isHidden: (path: Path, widget: string | undefined) => boolean;

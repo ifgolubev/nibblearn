@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added (audio clips)
+
+- `@nibblearn/core`: `audioSchema` / `Audio` (`src`, `title`, `caption`, `transcript`), `audioSrcSchema`, `isSafeAudioSrc()` and `SAFE_AUDIO_SRC_PATTERN`. Optional `audio` on choice-challenge questions, story cards and fill-blanks. The JSON Schemas, `nibblearn-core.global.js` and the text export know about it; no migration is needed.
+- `@nibblearn/react`: `SafeAudio`, a native player with a caption and a transcript that never autoplays. An expired link is refreshed once through `resolveAsset` and playback continues from the same position. The first play sends `module:interact` with `action: "play-audio"`.
+- Starting any Nibblearn audio or video pauses the others on the page (`SafeVideo` included), and a clip stops when its question or card is left.
+- `AssetResolver` is also called for video and audio and receives `context.kind` (`"image"`, `"video"` or `"audio"`). Image calls now carry `kind: "image"` too.
+- `@nibblearn/editor`: a form group for audio fields and `onPickAudio` on `ModuleForm`, `ModuleEditor` and `LessonEditor`. New strings: `editor.audio.*`, `common.audio`, `common.audioUnavailable`, `common.transcript`.
+
 ### Added (server-side grading)
 
 - `@nibblearn/core`: `gradeModule(config, response)` scores a learner's answers without a browser, with the rules the components use (retries included), for 15 activity types (`gradableModuleTypes`, `isGradable`). It validates both arguments and never throws for bad input. Custom types plug in through `graders`.

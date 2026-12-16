@@ -208,7 +208,10 @@ describe("LessonPlayer", () => {
     );
     expect(await screen.findByRole("button", { name: "Los geht's" })).toBeInTheDocument();
     await waitFor(() =>
-      expect(resolveAsset).toHaveBeenCalledWith("asset:intro.png", { reason: "initial" }),
+      expect(resolveAsset).toHaveBeenCalledWith("asset:intro.png", {
+        reason: "initial",
+        kind: "image",
+      }),
     );
     const root = document.querySelector<HTMLElement>(".nb-player")!;
     expect(root.style.getPropertyValue("--nb-accent")).toBe("#c2410c");

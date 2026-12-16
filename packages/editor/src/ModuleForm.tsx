@@ -10,6 +10,7 @@ import {
   matchesPath,
   pathKey,
   type FormContextValue,
+  type PickedAudio,
   type PickedImage,
 } from "./form/context";
 import { Field } from "./form/fields";
@@ -28,6 +29,11 @@ export interface ModuleFormProps {
   onFocusPath?: (path: (string | number)[]) => void;
   /** Opens the host's file picker; enables the "Choose image" button. */
   onPickImage?: () => Promise<PickedImage | null>;
+  /**
+   * Opens the host's file picker for audio; enables the "Choose audio" button. Return
+   * `{ src, title? }` (an `asset:<key>` value works). Without it the field is a plain URL.
+   */
+  onPickAudio?: () => Promise<PickedAudio | null>;
   /** Use this JSON Schema instead of the module type's (e.g. lesson settings). */
   schema?: JsonSchema;
   /**
@@ -60,6 +66,7 @@ export function ModuleForm({
   registry = defaultRegistry,
   onFocusPath,
   onPickImage,
+  onPickAudio,
   schema: schemaOverride,
   hideFields,
   hideIds = false,
@@ -118,6 +125,7 @@ export function ModuleForm({
       issuesAt: (path) => issueIndex.get(pathKey(path)) ?? [],
       onFocusPath,
       onPickImage,
+      onPickAudio,
       announce,
       isHidden,
       showHelp: !hideDescriptions,
@@ -130,6 +138,7 @@ export function ModuleForm({
       issueIndex,
       onFocusPath,
       onPickImage,
+      onPickAudio,
       announce,
       isHidden,
       hideDescriptions,

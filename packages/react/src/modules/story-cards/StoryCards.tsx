@@ -27,6 +27,7 @@ import { StepDots } from "../../primitives/ProgressBar";
 import { OptionCard, type OptionState } from "../../primitives/OptionCard";
 import { AnimatedFeedback } from "../../primitives/Feedback";
 import { SafeImage } from "../../primitives/SafeImage";
+import { SafeAudio } from "../../primitives/SafeAudio";
 import { SafeVideo } from "../../primitives/SafeVideo";
 import { RichText } from "../../primitives/RichText";
 import { CompletionCard } from "../../primitives/CompletionCard";
@@ -348,7 +349,7 @@ interface StoryCardBodyProps {
   chosen: number | undefined;
   onAnswer: (optionIndex: number) => void;
   onExpand: () => void;
-  onInteract: (action: "play-video" | "open-link") => void;
+  onInteract: (action: "play-video" | "play-audio" | "open-link") => void;
 }
 
 function StoryCardBody({
@@ -463,6 +464,14 @@ function StoryCardBody({
           paragraphs.length > 0 && (
             <div className="nb-story__body">{paragraphs.map((p, i) => para(p, i))}</div>
           )
+        )}
+
+        {card.audio && (
+          <SafeAudio
+            audio={card.audio}
+            className="nb-story__audio"
+            onPlay={() => onInteract("play-audio")}
+          />
         )}
 
         {card.expandable && (

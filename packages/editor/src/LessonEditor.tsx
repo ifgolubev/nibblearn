@@ -20,6 +20,7 @@ export interface LessonEditorProps {
   onChange: (next: Record<string, unknown>) => void;
   registry?: ModuleRegistry;
   onPickImage?: ModuleFormProps["onPickImage"];
+  onPickAudio?: ModuleFormProps["onPickAudio"];
 }
 
 type Module = Record<string, unknown> & { id?: unknown; type?: unknown; title?: unknown };
@@ -30,6 +31,7 @@ export function LessonEditor({
   onChange,
   registry = defaultRegistry,
   onPickImage,
+  onPickAudio,
 }: LessonEditorProps) {
   const t = useEditorT();
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -243,6 +245,7 @@ export function LessonEditor({
                 schema={settingsSchema}
                 registry={registry}
                 onPickImage={onPickImage}
+                onPickAudio={onPickAudio}
                 issues={settingsIssues}
               />
             </section>
@@ -274,6 +277,7 @@ export function LessonEditor({
               value={current}
               registry={registry}
               onPickImage={onPickImage}
+              onPickAudio={onPickAudio}
               onChange={(next) => {
                 // Dropped when the block list changed after this editor was rendered.
                 const at = latest.current;

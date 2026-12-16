@@ -26,6 +26,7 @@ export function CourseEditor({ initial }: { initial: Record<string, unknown> }) 
 - Validation runs on every change. Problems appear under the affected field and in a summary whose entries move focus to the field.
 - While a block is invalid, the preview keeps showing the last valid version.
 - `onPickImage` adds a "Choose image" button to image fields; return `{ src, alt }` from your media library (an `asset:<key>` value works too, see [Embedding](./embedding.md#images-from-private-storage)).
+- `onPickAudio` does the same for audio fields: a "Choose audio" button that expects `{ src, title? }`. Without it the audio URL is a plain text field.
 - Custom modules registered in your `ModuleRegistry` get a form too, from their Zod schema.
 - Content blocks (callout, accordion, tabs, carousel, columns) show no Feedback or Scoring settings: they are read, not answered. For your own module, list such fields in `unusedFields` of its definition.
 - `hideIds` leaves out every ID field when your application assigns ids itself; new list items still get generated ids. `hideFields` leaves out any other field by path, with `*` for one key or list index:

@@ -47,6 +47,19 @@ Used wherever a field is typed "video". A self-hosted file played with the brows
 | `title`    | string ≤ 200             | —        | Short name announced by screen readers.                                                                        |
 | `captions` | `{ src, lang?, label? }` | —        | WebVTT captions file (same URL rules as `src`; same-origin or CORS). Provide it whenever the video has speech. |
 
+### Audio
+
+Used wherever a field is typed "audio". A self-hosted clip played with the browser's native controls, which show the position and the length. It never autoplays. Starting a clip pauses any other Nibblearn audio or video on the page, and a clip stops when its question or card is left.
+
+| Path         | Type         | Default  | Description                                                                                                   |
+| ------------ | ------------ | -------- | ------------------------------------------------------------------------------------------------------------- |
+| `src`        | string       | required | mp3, m4a, ogg or wav file: `http(s)`, relative or `blob:` URL, or `asset:<key>`. `data:` URIs are rejected.   |
+| `title`      | string ≤ 200 | —        | Name of the clip, shown above the player and announced by screen readers.                                     |
+| `caption`    | string ≤ 500 | —        | Shown under the player.                                                                                       |
+| `transcript` | text ≤ 20000 | —        | What is said in the clip, in a "Transcript" disclosure under the player. Provide it whenever there is speech. |
+
+Audio fields: `content.questions[].audio` in choice-challenge (between the question and the options; it stays available in `review`), `content.cards[].audio` in story-cards (under the text) and `content.audio` in fill-blanks (above the text).
+
 ### Retry behaviour (shared by several practice modules)
 
 | Path                       | Type        | Default | Description                                              |
@@ -78,6 +91,7 @@ Card-based micro lesson with progressive reveal and optional embedded checks.
 | `content.cards[].body`              | text                                        | —         | Blank lines separate paragraphs, revealed one by one.                                                          |
 | `content.cards[].image`             | media                                       | —         |                                                                                                                |
 | `content.cards[].video`             | video                                       | —         | Shown in the media area instead of the image. In the `cover` layout it sits under the hero.                    |
+| `content.cards[].audio`             | audio                                       | —         | Clip played from the card, shown under the text.                                                               |
 | `content.cards[].mediaPosition`     | `top` \| `bottom` \| `left` \| `right`      | `top`     | Where the image or video sits. `left` / `right` widen the card and stack on small screens. Ignored by `cover`. |
 | `content.cards[].imageFit`          | `cover` \| `contain`                        | `cover`   | Crop the image to fill its area, or show all of it.                                                            |
 | `content.cards[].align`             | `left` \| `center` \| `right`               | `left`    | Text alignment of the card.                                                                                    |
@@ -188,6 +202,7 @@ Score: cards marked "got it" on the first pass ÷ total.
 | `content.questions[].prompt`                            | text                   | required |                                                                                                                                            |
 | `content.questions[].context`                           | text                   | —        | Secondary line under the prompt.                                                                                                           |
 | `content.questions[].image`                             | media                  | —        |                                                                                                                                            |
+| `content.questions[].audio`                             | audio                  | —        | Clip to listen to before answering, shown between the question and the options.                                                            |
 | `content.questions[].mode`                              | `single` \| `multiple` | inferred | Inferred from the number of correct options.                                                                                               |
 | `content.questions[].options[]`                         | 2–8                    | required | At least one must be `correct`.                                                                                                            |
 | `content.questions[].options[].id`                      | id                     | —        |                                                                                                                                            |
@@ -366,6 +381,7 @@ Score: `1 − mistakes ÷ (pairs × 2)`, floored at 0.
 | Path                                                    | Type                   | Default     | Description                                                       |
 | ------------------------------------------------------- | ---------------------- | ----------- | ----------------------------------------------------------------- |
 | `content.template`                                      | string 1–4000          | required    | Text with blanks written as `{{blankId}}`. Inline markup allowed. |
+| `content.audio`                                         | audio                  | —           | Clip to listen to while filling the blanks, shown above the text. |
 | `content.blanks[]`                                      | 1–20                   | required    | Every blank must appear in the template and vice versa.           |
 | `content.blanks[].id`                                   | id                     | required    |                                                                   |
 | `content.blanks[].answers[]`                            | string[] (1+)          | required    | Accepted answers; the first is shown in the bank and solution.    |

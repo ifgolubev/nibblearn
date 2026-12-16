@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { isSafeImageSrc } from "@nibblearn/core";
-import { useNibblearn, type AssetResolution } from "../context/NibblearnProvider";
+import { useNibblearn, type AssetKind, type AssetResolution } from "../context/NibblearnProvider";
 
 export type ResolvedSrcStatus = "ready" | "loading" | "error";
 
@@ -9,7 +9,7 @@ export interface ResolvedSrc {
   src: string | null;
   status: ResolvedSrcStatus;
   /**
-   * Call from `<img onError>`. Asks the resolver for a fresh URL once (for expired signed
+   * Call from the element's `onError`. Asks the resolver for a fresh URL once (for expired signed
    * links). Returns false when no retry is possible; the caller should show its fallback.
    */
   retry: () => boolean;
@@ -30,14 +30,15 @@ const acceptable = (url: unknown): url is string =>
   typeof url === "string" && isSafeImageSrc(url) && !isAssetRef(url);
 
 /**
- * Resolve an image `src` through the provider's `resolveAsset`.
+ * Resolve a file `src` (image by default; pass `kind` for video and audio) through the
+ * provider's `resolveAsset`.
  *
  * - Without a resolver, ordinary URLs render as-is and `asset:` references fail closed.
  * - With a resolver, `asset:` references show a placeholder until resolved. Ordinary URLs
  *   render immediately and switch if the resolver returns a different URL.
  * - Results are cached per provider; concurrent requests for one key share a single call.
  */
-export function useResolvedSrc(src: string): ResolvedSrc {
+export function useResolvedSrc(src: string, kind: AssetKind = "image"): ResolvedSrc {
   const { resolveAsset, assetCache } = useNibblearn();
 
   const initialFor = useCallback(
@@ -69,7 +70,7 @@ export function useResolvedSrc(src: string): ResolvedSrc {
     let pending = reason === "initial" ? assetCache.pending.get(src) : undefined;
     if (!pending) {
       pending = Promise.resolve()
-        .then(() => resolveAsset(src, { reason }))
+        .then(() => resolveAsset(src, { reason, kind }))
         .then(
           (url): AssetResolution => (url == null ? { kind: "keep" } : { kind: "url", url }),
           (): AssetResolution => ({ kind: "failed" }),
@@ -96,7 +97,7 @@ export function useResolvedSrc(src: string): ResolvedSrc {
     return () => {
       cancelled = true;
     };
-  }, [src, attempt, needsResolve, resolveAsset, assetCache]);
+  }, [src, kind, attempt, needsResolve, resolveAsset, assetCache]);
 
   const retry = useCallback(() => {
     if (!resolveAsset || current.attempt === 1) {

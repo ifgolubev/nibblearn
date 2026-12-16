@@ -37,7 +37,10 @@ describe("SafeImage with resolveAsset", () => {
     await waitFor(() =>
       expect(imgs()[0]?.getAttribute("src")).toBe("https://signed.example/a.png?sig=1"),
     );
-    expect(resolver).toHaveBeenCalledWith("asset:uploads/a.png", { reason: "initial" });
+    expect(resolver).toHaveBeenCalledWith("asset:uploads/a.png", {
+      reason: "initial",
+      kind: "image",
+    });
   });
 
   it("resolves with an async resolver and shares one call per key", async () => {
@@ -80,7 +83,7 @@ describe("SafeImage with resolveAsset", () => {
     await waitFor(() =>
       expect(imgs()[0]?.getAttribute("src")).toBe("https://signed.example/k?v=2"),
     );
-    expect(resolver).toHaveBeenLastCalledWith("asset:k", { reason: "retry" });
+    expect(resolver).toHaveBeenLastCalledWith("asset:k", { reason: "retry", kind: "image" });
 
     fireEvent.error(imgs()[0]!);
     await waitFor(() => expect(screen.getByText("Image unavailable")).toBeInTheDocument());

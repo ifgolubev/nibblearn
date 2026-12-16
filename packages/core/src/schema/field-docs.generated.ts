@@ -37,6 +37,13 @@ export const fieldDocs: {
       lang: 'Language code of the captions, e.g. "en".',
       label: "Name shown in the player's captions menu.",
     },
+    audio: {
+      src: "Audio file URL (mp3, m4a, ogg or wav; absolute, relative or an asset: reference).",
+      title: "Short name of the clip, shown above the player and announced by screen readers.",
+      caption: "Caption shown under the player.",
+      transcript:
+        "What is said in the clip, for people who cannot listen. Provide it whenever there is speech.",
+    },
     feedback: {
       correct: "Shown when the learner answers correctly.",
       incorrect: "Shown when the learner answers incorrectly.",
@@ -112,6 +119,8 @@ export const fieldDocs: {
     "choice-challenge": {
       explanation: "Explanation shown for this specific option after checking.",
       context: "Secondary context shown under the prompt.",
+      audio:
+        "Audio clip to listen to before answering, shown between the question and the options.",
       mode: '"single": exactly one correct option. "multiple": one or more. Inferred when omitted.',
       partialCredit: "Award partial credit for partially correct multiple-choice answers.",
       showCounter: 'Show the question counter ("2 of 5").',
@@ -184,6 +193,7 @@ export const fieldDocs: {
       id: "Referenced from the template as {{id}}.",
       answers: "Accepted answers. The first one is shown in the word bank and solution.",
       template: "Text with blanks written as {{blankId}}.",
+      audio: "Audio clip to listen to while filling the blanks, shown above the text.",
       distractors: "Extra wrong words shown in the word bank.",
       mode: '"word-bank": tap words to fill blanks. "typed": free text input.',
       lenient: "Ignore surrounding whitespace and punctuation when comparing typed answers.",
@@ -306,6 +316,7 @@ export const fieldDocs: {
       eyebrow: 'Small label above the title, e.g. "Chapter 1".',
       body: "Body text. Separate paragraphs with blank lines; they are revealed progressively.",
       video: "Video shown in the card's media area instead of the image.",
+      audio: "Audio clip played from the card, shown under the text.",
       mediaPosition:
         'Where the image or video sits: above the text (default), below it, or beside it. "left" and "right" widen the card and stack on small screens. Ignored by the "cover" layout.',
       imageFit: '"cover" crops the image to fill its area (default); "contain" shows all of it.',

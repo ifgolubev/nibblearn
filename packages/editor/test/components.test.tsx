@@ -693,3 +693,98 @@ describe("links between items and positions on images", () => {
     expect(screen.queryByRole("button", { name: /^Position on the image/ })).toBeNull();
   });
 });
+
+describe("audio fields", () => {
+  const quiz = () =>
+    ({
+      id: "quiz",
+      type: "choice-challenge",
+      content: {
+        questions: [
+          {
+            prompt: "What does the client ask for?",
+            audio: { src: "/media/call.mp3" },
+            options: [
+              { id: "a", text: "A plan", correct: true },
+              { id: "b", text: "A lower fee" },
+            ],
+          },
+        ],
+      },
+    }) as Record<string, unknown>;
+
+  function Host({
+    onValue,
+    ...props
+  }: Partial<React.ComponentProps<typeof ModuleForm>> & {
+    onValue?: (v: Record<string, unknown>) => void;
+  }) {
+    const [value, setValue] = useState(quiz());
+    return (
+      <ModuleForm
+        {...props}
+        value={value}
+        onChange={(v) => {
+          setValue(v);
+          onValue?.(v);
+        }}
+      />
+    );
+  }
+  const audioOf = (v: Record<string, unknown>) =>
+    (v.content as { questions: { audio?: Record<string, unknown> }[] }).questions[0]!.audio;
+
+  it("edits the URL, title, caption and transcript; a plain URL field without a picker", () => {
+    const onValue = vi.fn();
+    render(<Host onValue={onValue} />);
+    expect(screen.getByRole("textbox", { name: "Audio URL" })).toHaveValue("/media/call.mp3");
+    expect(screen.queryByRole("button", { name: "Choose audio" })).toBeNull();
+    const group = screen.getByRole("group", { name: /Audio/ });
+    fireEvent.change(within(group).getByRole("textbox", { name: /^Title/ }), {
+      target: { value: "Client call" },
+    });
+    fireEvent.change(within(group).getByRole("textbox", { name: /^Caption/ }), {
+      target: { value: "Recorded with permission" },
+    });
+    fireEvent.change(within(group).getByRole("textbox", { name: /^Transcript/ }), {
+      target: { value: "Send the plan." },
+    });
+    expect(audioOf(onValue.mock.calls.at(-1)![0])).toEqual({
+      src: "/media/call.mp3",
+      title: "Client call",
+      caption: "Recorded with permission",
+      transcript: "Send the plan.",
+    });
+    // Emptying an optional text removes the key instead of storing "".
+    fireEvent.change(within(group).getByRole("textbox", { name: /^Caption/ }), {
+      target: { value: "" },
+    });
+    expect(audioOf(onValue.mock.calls.at(-1)![0])).not.toHaveProperty("caption");
+  });
+
+  it("fills the URL and title from the host's picker", async () => {
+    const user = userEvent.setup();
+    const onValue = vi.fn();
+    const onPickAudio = vi.fn(async () => ({ src: "asset:uploads/call.mp3", title: "Picked" }));
+    render(<Host onValue={onValue} onPickAudio={onPickAudio} />);
+    await user.click(screen.getByRole("button", { name: "Choose audio" }));
+    await waitFor(() =>
+      expect(audioOf(onValue.mock.calls.at(-1)![0])).toEqual({
+        src: "asset:uploads/call.mp3",
+        title: "Picked",
+      }),
+    );
+    expect(validateModule(onValue.mock.calls.at(-1)![0]).success).toBe(true);
+  });
+
+  it("hides the whole group with hideFields and keeps the stored value", () => {
+    const onValue = vi.fn();
+    render(<Host onValue={onValue} hideFields={["content.questions.*.audio"]} />);
+    expect(screen.queryByRole("textbox", { name: "Audio URL" })).toBeNull();
+    expect(screen.queryByRole("group", { name: /Audio/ })).toBeNull();
+    fireEvent.change(screen.getByDisplayValue("What does the client ask for?"), {
+      target: { value: "Changed" },
+    });
+    expect(audioOf(onValue.mock.calls.at(-1)![0])).toEqual({ src: "/media/call.mp3" });
+  });
+});

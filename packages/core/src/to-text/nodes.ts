@@ -54,6 +54,20 @@ export const image = (media: { alt?: string; caption?: string } | null | undefin
     ? [{ kind: "image", alt: media.alt ?? "", caption: media.caption }]
     : [];
 
+/** An audio clip as text: its name, caption and transcript (the part search and AI can use). */
+export const audio = (
+  clip: { title?: string; caption?: string; transcript?: string } | null | undefined,
+): TextNode[] =>
+  clip
+    ? [
+        clip.title && `Audio: ${clip.title}`,
+        clip.caption,
+        clip.transcript && `Transcript: ${clip.transcript}`,
+      ]
+        .filter((text): text is string => Boolean(text))
+        .map((text) => ({ kind: "paragraph", text }))
+    : [];
+
 /** "Label: text", or just one of them. */
 export const labelled = (label: Maybe, text: Maybe): string | undefined =>
   label && text ? `${label}: ${text}` : label || text || undefined;

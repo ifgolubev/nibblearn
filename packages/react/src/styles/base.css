@@ -279,6 +279,72 @@
   max-height: 70vh;
   background: #000000;
 }
+/* Audio clip with fallback */
+.nb-audio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nb-space-2);
+  min-width: 0;
+}
+.nb-audio audio {
+  display: block;
+  width: 100%;
+  /* Native players have their own minimum widths; never let one widen a narrow screen. */
+  min-width: 0;
+  max-width: 100%;
+}
+.nb-audio__title {
+  font-size: var(--nb-text-sm);
+  font-weight: 600;
+  color: var(--nb-fg);
+  overflow-wrap: anywhere;
+}
+.nb-audio__caption {
+  font-size: var(--nb-text-xs);
+  color: var(--nb-fg-muted);
+  overflow-wrap: anywhere;
+}
+.nb-audio__fallback,
+.nb-audio__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nb-space-2);
+  min-height: 3.375rem;
+  border-radius: var(--nb-radius-md);
+  color: var(--nb-fg-subtle);
+  font-size: var(--nb-text-sm);
+}
+.nb-audio__fallback {
+  border: 1px dashed var(--nb-border-strong);
+}
+.nb-audio__loading {
+  background: var(--nb-surface-2);
+  animation: nb-image-pulse 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nb-audio__loading {
+    animation: none;
+  }
+}
+.nb-root[data-nb-motion="reduced"] .nb-audio__loading {
+  animation: none;
+}
+.nb-audio__transcript {
+  font-size: var(--nb-text-sm);
+  color: var(--nb-fg-muted);
+}
+.nb-audio__transcript summary {
+  cursor: pointer;
+  width: fit-content;
+  min-height: 1.5rem;
+  color: var(--nb-fg);
+  font-weight: 500;
+  border-radius: var(--nb-radius-sm);
+}
+.nb-audio__transcript[open] summary {
+  margin-bottom: var(--nb-space-2);
+}
 .nb-image__caption {
   font-size: var(--nb-text-xs);
   color: var(--nb-fg-muted);

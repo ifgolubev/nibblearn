@@ -31,6 +31,7 @@ import {
   answer,
   feedback,
   heading,
+  audio,
   image,
   labelled,
   list,
@@ -47,6 +48,7 @@ const storyCards = (c: StoryCardsConfig, o: O): TextNode[] =>
     ...paragraph(card.body),
     ...image(card.image),
     ...paragraph(card.video?.title),
+    ...audio(card.audio),
     ...(card.expandable
       ? [...paragraph(labelled(card.expandable.label, card.expandable.body))]
       : []),
@@ -80,6 +82,7 @@ const choiceChallenge = (c: ChoiceChallengeConfig, o: O): TextNode[] =>
   c.content.questions.flatMap((q) => [
     ...paragraph(q.context),
     ...image(q.image),
+    ...audio(q.audio),
     {
       kind: "question" as const,
       prompt: q.prompt,
@@ -172,6 +175,7 @@ const fillBlanks = (c: FillBlanksConfig, o: O): TextNode[] => {
     return o.includeAnswers && blank ? `[${blank.answers.join(" / ")}]` : "____";
   });
   return [
+    ...audio(c.content.audio),
     ...paragraph(text),
     ...answer(o, "Extra words", c.content.distractors.join(", ")),
     ...c.content.blanks.flatMap((b) => [

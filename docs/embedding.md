@@ -51,6 +51,8 @@ import { NibblearnProvider } from "@nibblearn/react";
 - `asset:` images show a placeholder until resolved. Results are cached per provider, and one key is only requested once at a time.
 - An inline resolver function is fine: a new function on every render keeps the cache. To drop the cache (for example, after switching to another storage backend), remount the provider with a new `key`.
 - When an image fails to load (for example, an expired signed link), the resolver is called once more with `reason: "retry"`. A second failure shows the "Image unavailable" placeholder.
+- The resolver is also called for video and audio files. `context.kind` is `"image"`, `"video"` or `"audio"` (a video's poster is an image, its captions file a video), so you can, for example, sign media links for longer than image links.
+- An audio clip whose link expired mid-session asks for a fresh URL the same way and continues from the position it had reached.
 - Returned URLs are checked like content URLs: only `http(s)`, relative, `blob:` and `data:image/*` are used.
 - `asset:` keys may contain letters, digits and `. _ ~ / % : @ + = -` (up to 512 characters).
 

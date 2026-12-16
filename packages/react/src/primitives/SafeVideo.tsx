@@ -3,6 +3,7 @@ import clsx from "clsx";
 import { VideoOff } from "lucide-react";
 import type { Video } from "@nibblearn/core";
 import { useTranslator } from "../context/NibblearnProvider";
+import { useExclusiveMedia } from "../hooks/useExclusiveMedia";
 import { useResolvedSrc } from "../hooks/useResolvedSrc";
 
 export interface SafeVideoProps {
@@ -40,7 +41,8 @@ function VideoFrame({
   poster,
 }: SafeVideoProps & { poster: string | undefined }) {
   const t = useTranslator();
-  const resolved = useResolvedSrc(video.src);
+  const resolved = useResolvedSrc(video.src, "video");
+  const { attach, onPlay: pauseOthers } = useExclusiveMedia();
   const [failed, setFailed] = useState(false);
   const [played, setPlayed] = useState(false);
   const [prevSrc, setPrevSrc] = useState(video.src);
@@ -61,6 +63,7 @@ function VideoFrame({
         </div>
       ) : (
         <video
+          ref={attach}
           src={resolved.src}
           poster={poster}
           controls
@@ -70,7 +73,8 @@ function VideoFrame({
           onError={() => {
             if (!resolved.retry()) setFailed(true);
           }}
-          onPlay={() => {
+          onPlay={(e) => {
+            pauseOthers(e.currentTarget);
             if (played) return;
             setPlayed(true);
             onPlay?.();
@@ -84,7 +88,7 @@ function VideoFrame({
 }
 
 function CaptionsTrack({ captions }: { captions: NonNullable<Video["captions"]> }) {
-  const resolved = useResolvedSrc(captions.src);
+  const resolved = useResolvedSrc(captions.src, "video");
   if (!resolved.src) return null;
   return (
     <track

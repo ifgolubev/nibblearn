@@ -33,6 +33,23 @@ function run(label, contextOptions) {
         grade: core.gradeModule(config, { answers }),
         rejected: core.gradeModule(config, { answers: [{ itemIndex: 999, response: true }] }),
         invalid: core.validateModule({ type: "true-false" }).success,
+        audio: [
+          { src: "asset:uploads/call.mp3", title: "Client call" },
+          { src: "javascript:alert(1)" },
+          { src: "data:audio/mpeg;base64,AAAA" },
+        ].map(
+          (audio) =>
+            core.validateModule({
+              id: "quiz",
+              type: "choice-challenge",
+              content: {
+                questions: [
+                  { prompt: "Q", audio, options: [{ id: "a", text: "A" }, { id: "b", text: "B" }] },
+                ],
+              },
+              behavior: { evaluation: "external" },
+            }).success,
+        ),
         limits: core.getModuleLimits("choice-challenge")["content.questions"],
         version: core.version,
       });
@@ -45,6 +62,7 @@ function run(label, contextOptions) {
     res.grade.grade.score === 1 &&
     res.rejected?.reason === "invalid-response" &&
     res.invalid === false &&
+    JSON.stringify(res.audio) === "[true,false,false]" &&
     res.limits?.max > 0 &&
     res.version === packageVersion;
   if (!ok) {

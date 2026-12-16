@@ -33,6 +33,7 @@ import { Button } from "../../primitives/Button";
 import { AnimatedFeedback } from "../../primitives/Feedback";
 import { Explanation } from "../../primitives/Explanation";
 import { RichText } from "../../primitives/RichText";
+import { SafeAudio } from "../../primitives/SafeAudio";
 import { CompletionCard } from "../../primitives/CompletionCard";
 import { ModuleShell, InvalidModule } from "../../primitives/ModuleShell";
 import "./fill-blanks.css";
@@ -497,6 +498,13 @@ function FillBlanksBody({ config, life, hideHeader, className }: BodyProps) {
         </span>
       }
     >
+      {content.audio && (
+        <SafeAudio
+          audio={content.audio}
+          className="nb-fill__audio"
+          onPlay={() => life.emit("module:interact", { action: "play-audio" })}
+        />
+      )}
       <p
         className={clsx("nb-fill__text", locked && "nb-fill__text--locked")}
         data-mode={behavior.mode}

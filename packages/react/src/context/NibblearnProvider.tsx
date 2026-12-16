@@ -22,14 +22,19 @@ import { MotionConfig } from "motion/react";
 
 export type ThemeMode = "light" | "dark" | "system";
 
+/** What a resolved file is used for (a video's poster is an "image", its captions file a "video"). */
+export type AssetKind = "image" | "video" | "audio";
+
 /**
- * Turns an image `src` from lesson content into a URL to load. Called for every image inside
- * the provider; return `null`/`undefined` to keep the original value. Typical use: content
- * stores `asset:<file key>` and the resolver returns a (temporary) signed URL.
+ * Turns a file `src` from lesson content into a URL to load. Called for every image, video
+ * and audio clip inside the provider; return `null`/`undefined` to keep the original value.
+ * Typical use: content stores `asset:<file key>` and the resolver returns a (temporary)
+ * signed URL. `context.kind` says what the file is, for example to choose how long the link
+ * lives; `context.reason` is "retry" when the first URL failed to load (an expired link).
  */
 export type AssetResolver = (
   src: string,
-  context: { reason: "initial" | "retry" },
+  context: { reason: "initial" | "retry"; kind?: AssetKind },
 ) => string | null | undefined | Promise<string | null | undefined>;
 
 /** @internal Outcome of one resolver call. */
@@ -63,7 +68,7 @@ export interface NibblearnConfig {
    * root applies them inline, because each root re-declares the default tokens.
    */
   themeVars: Readonly<Record<string, string>>;
-  /** Image resolver from the provider, if any. */
+  /** File resolver (images, video, audio) from the provider, if any. */
   resolveAsset?: AssetResolver;
   /** How modules show their end state. See `CompletionMode`. */
   completion?: CompletionMode;
@@ -125,7 +130,10 @@ export interface NibblearnProviderProps {
   reducedMotion?: boolean;
   /** Receives every Nibblearn event. */
   onEvent?: EventHandler;
-  /** Resolve image `src` values (for example `asset:<key>`) to URLs. See `AssetResolver`. */
+  /**
+   * Resolve image, video and audio `src` values (for example `asset:<key>`) to URLs.
+   * See `AssetResolver`.
+   */
   resolveAsset?: AssetResolver;
   /**
    * Replace or hide the completion card of every module inside. Inherited from an outer

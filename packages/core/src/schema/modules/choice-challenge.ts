@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { idSchema, mediaSchema, moduleBaseShape, retryBehaviorShape, textSchema } from "../common";
+import {
+  audioSchema,
+  idSchema,
+  mediaSchema,
+  moduleBaseShape,
+  retryBehaviorShape,
+  textSchema,
+} from "../common";
 
 export const choiceOptionSchema = z.object({
   id: idSchema.optional(),
@@ -17,6 +24,8 @@ const choiceQuestionShape = z.object({
   /** Secondary context shown under the prompt. */
   context: textSchema.optional(),
   image: mediaSchema.optional(),
+  /** Audio clip to listen to before answering, shown between the question and the options. */
+  audio: audioSchema.optional(),
   /** "single": exactly one correct option. "multiple": one or more. Inferred when omitted. */
   mode: z.enum(["single", "multiple"]).optional(),
   options: z.array(choiceOptionSchema).min(2).max(8),

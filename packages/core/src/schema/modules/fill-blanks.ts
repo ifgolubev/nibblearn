@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { idSchema, moduleBaseShape, retryBehaviorShape, textSchema } from "../common";
+import { audioSchema, idSchema, moduleBaseShape, retryBehaviorShape, textSchema } from "../common";
 
 export const blankSchema = z.object({
   /** Referenced from the template as {{id}}. */
@@ -18,6 +18,8 @@ export const fillBlanksSchema = z
     content: z.object({
       /** Text with blanks written as {{blankId}}. */
       template: z.string().min(1).max(4000),
+      /** Audio clip to listen to while filling the blanks, shown above the text. */
+      audio: audioSchema.optional(),
       blanks: z.array(blankSchema).min(1).max(20),
       /** Extra wrong words shown in the word bank. */
       distractors: z.array(z.string().min(1).max(120)).default([]),

@@ -9,6 +9,7 @@ export interface UiHint {
     | "richtext"
     | "richtext-block"
     | "image"
+    | "audio"
     | "color"
     | "select"
     | "slider"
@@ -158,6 +159,10 @@ function isVideo(n: JsonNode): boolean {
   );
 }
 
+function isAudio(n: JsonNode): boolean {
+  return hasType(n, "object") && !!n.properties?.src && !!n.properties?.transcript;
+}
+
 type Docs = Readonly<Record<string, string>>;
 const NO_DOCS: Docs = {};
 const sharedDocs = (name: string): Docs =>
@@ -175,6 +180,7 @@ function docsInside(node: JsonNode, key: string | null, depth: number): Docs {
     const { src: _videoSrc, ...captions } = sharedDocs("video");
     return captions;
   }
+  if (isAudio(node)) return sharedDocs("audio");
   if (isMedia(node)) return sharedDocs("media");
   if (depth === 1 && (key === "feedback" || key === "scoring" || key === "appearance"))
     return sharedDocs(key);
@@ -185,6 +191,7 @@ function widgetFor(key: string, n: JsonNode): UiHint["widget"] | undefined {
   if (key === "meta" || key === "schemaVersion") return "hidden";
   if (key === "id") return "id";
   if (isMedia(n)) return "image";
+  if (isAudio(n)) return "audio";
   if (key === "icon" && hasType(n, "string")) return "icon";
   if (hasType(n, "string")) {
     if (n.enum) return "select";

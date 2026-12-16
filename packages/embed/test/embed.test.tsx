@@ -244,7 +244,10 @@ describe("content blocks stored in lesson HTML", () => {
         "https://files.example/files/42?sig=1",
       ),
     );
-    expect(resolveAsset).toHaveBeenCalledWith("asset:files/42", { reason: "initial" });
+    expect(resolveAsset).toHaveBeenCalledWith("asset:files/42", {
+      reason: "initial",
+      kind: "image",
+    });
     expect(document.body.innerHTML).not.toContain('src="asset:');
   });
 });

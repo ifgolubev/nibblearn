@@ -5,6 +5,7 @@ export * from "./Feedback";
 export * from "./RichText";
 export * from "./SafeImage";
 export * from "./SafeVideo";
+export * from "./SafeAudio";
 export * from "./Hint";
 export * from "./Explanation";
 export * from "./LiveRegion";

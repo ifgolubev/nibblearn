@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  audioSchema,
   idSchema,
   linkHrefSchema,
   mediaSchema,
@@ -32,6 +33,8 @@ export const storyCardSchema = z.object({
   image: mediaSchema.optional(),
   /** Video shown in the card's media area instead of the image. */
   video: videoSchema.optional(),
+  /** Audio clip played from the card, shown under the text. */
+  audio: audioSchema.optional(),
   /**
    * Where the image or video sits: above the text (default), below it, or beside it.
    * "left" and "right" widen the card and stack on small screens. Ignored by the "cover" layout.
